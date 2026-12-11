@@ -2,7 +2,7 @@
    Offline-first PWA: text bundled locally, audio cached per sura. */
 'use strict';
 
-const APP_VERSION = '8';
+const APP_VERSION = '11';
 const AUDIO_BASE = 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/';
 const AUDIO_CACHE = 'quran-audio-v1';
 const LS_KEY = 'quran.state.v1';
@@ -113,7 +113,6 @@ async function init() {
   el.dlAllStart = $('#dlAllStart');
   el.dlAllCancel = $('#dlAllCancel');
   el.installRow = $('#installRow');
-  el.installBtn = $('#installBtn');
   el.installText = $('#installText');
 
   audio = el.audio;
@@ -151,48 +150,18 @@ async function init() {
   setInterval(updateOffline, 5000);
 }
 
-let deferredPrompt = null;
-
 function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
 
-function showInstallHint() {
-  el.installText.textContent = 'مفيش نافذة تثبيت جاهزة من المتصفح. افتح اللينك في كروم نفسه (مش من جوه واتساب)، وبعدين من القائمة ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
-  el.installRow.hidden = false;
-}
-
 function setupInstall() {
+  // No manifest is linked, so Chrome will not mint a WebAPK here: its menu offers
+  // «إضافة إلى الشاشة الرئيسية», which makes a plain shortcut straight to this page.
   if (isStandalone()) {
     el.installRow.hidden = true;
     return;
   }
-  // Always show the box, so there is something to tap even if Chrome withholds its prompt.
   el.installRow.hidden = false;
-  el.installBtn.hidden = false;
-  el.installText.textContent = 'ثبّت التطبيق على شاشتك عشان تفتحه بضغطة من غير ما تدور على اللينك.';
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    el.installText.textContent = 'ثبّت التطبيق على شاشتك عشان تفتحه بضغطة من غير ما تدور على اللينك.';
-    el.installBtn.hidden = false;
-    el.installRow.hidden = false;
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
-    el.installRow.hidden = true;
-    toast('تم تثبيت التطبيق على شاشتك');
-  });
-  el.installBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) { showInstallHint(); return; }
-    try {
-      deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      if (choice && choice.outcome === 'accepted') el.installRow.hidden = true;
-    } catch (e) { showInstallHint(); }
-    deferredPrompt = null;
-  });
 }
 
 function updateOffline() {

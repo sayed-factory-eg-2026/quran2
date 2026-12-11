@@ -1,7 +1,7 @@
 /* Service worker: offline app shell + cached sura audio */
 'use strict';
 
-const SHELL_CACHE = 'quran-shell-v8';
+const SHELL_CACHE = 'quran-shell-v10';
 const AUDIO_CACHE = 'quran-audio-v1';
 
 const SHELL_ASSETS = [
@@ -14,6 +14,7 @@ const SHELL_ASSETS = [
   './amiri-quran.woff2',
   './cairo-400.woff2',
   './icon-192.png',
+  './icon-maskable-192.png',
   './icon-512.png',
 ];
 
@@ -104,18 +105,24 @@ async function handleAudio(req) {
 
 async function handleNavigation(req) {
   // Network first, so a new build shows up on the very next open.
-  // The cached shell is only the offline fallback.
+  // The cached shell is only the offline fallback, and only the app's own
+  // entry page may ever overwrite it.
   const cache = await caches.open(SHELL_CACHE);
+  const scopePath = new URL(self.registration.scope).pathname;
+  const reqPath = new URL(req.url).pathname;
+  const isShell = reqPath === scopePath || reqPath === scopePath + 'index.html';
   try {
     const res = await fetch(req, { cache: 'no-store' });
     if (res && res.ok) {
-      cache.put('./index.html', res.clone()).catch(() => {});
+      if (isShell) cache.put('./index.html', res.clone()).catch(() => {});
       return res;
     }
     throw new Error('bad status ' + (res && res.status));
   } catch (e) {
-    const cached = await cache.match('./index.html');
-    if (cached) return cached;
+    if (isShell) {
+      const cached = await cache.match('./index.html');
+      if (cached) return cached;
+    }
     return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
 }

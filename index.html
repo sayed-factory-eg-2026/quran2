@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>القرآن الكريم - مشاري راشد العفاسي</title>
+<meta name="description" content="القرآن الكريم كامل بخط عثماني، بصوت الشيخ مشاري راشد العفاسي، يعمل بدون إنترنت بعد التحميل.">
+<meta name="theme-color" content="#0c2a22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <button id="backBtn" class="icon-btn" hidden aria-label="رجوع">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="titles">
+    <h1 id="headTitle">القرآن الكريم</h1>
+    <p id="headSub">بصوت الشيخ مشاري راشد العفاسي</p>
+  </div>
+  <div class="head-actions">
+    <button id="fontMinus" class="icon-btn" aria-label="تصغير الخط">أ−</button>
+    <button id="fontPlus" class="icon-btn" aria-label="تكبير الخط">أ+</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- LIST VIEW -->
+  <section id="listView">
+    <div id="offlineNote" class="note" hidden>مفيش نت دلوقتي، بس التطبيق شغال. السور اللي محملها بتشتغل، واللي مش محملة محتاجة نت.</div>
+
+    <button id="resumeBtn" class="resume" hidden>
+      <span class="resume-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      </span>
+      <span class="resume-text"><span class="rlabel">متابعة الاستماع</span><span id="resumeDetail" class="rdetail"></span></span>
+    </button>
+
+    <div class="toolbar">
+      <button id="dlAllBtn" class="btn primary">تحميل الكل للاستماع بدون نت</button>
+      <button id="storageBtn" class="btn ghost" aria-label="مساحة التخزين">المساحة</button>
+    </div>
+    <div id="dlAllPanel" class="panel" hidden>
+      <p id="dlAllText" class="panel-text"></p>
+      <div class="bar"><div id="dlAllBar" class="bar-fill"></div></div>
+      <div class="panel-actions">
+        <button id="dlAllStart" class="btn primary">ابدأ التحميل</button>
+        <button id="dlAllCancel" class="btn ghost">إلغاء</button>
+      </div>
+    </div>
+
+    <div id="installRow" class="note install-note" hidden>
+      <span id="installText">ثبّت التطبيق على شاشتك عشان تفتحه بضغطة من غير ما تدور على اللينك.</span>
+      <button id="installBtn" class="btn primary" hidden>تثبيت التطبيق</button>
+    </div>
+
+    <div id="suraList" class="sura-list" aria-label="قائمة السور"></div>
+    <div id="verNote" class="foot-note"></div>
+  </section>
+
+  <!-- READ VIEW -->
+  <section id="readView" hidden>
+    <div id="suraText" class="sura-text"></div>
+    <div class="foot-note">النص: مشروع تنزيل (Tanzil.net) - الخط العثماني. الصوت: مشاري راشد العفاسي (mp3quran.net).</div>
+  </section>
+
+</main>
+
+<!-- PLAYER -->
+<div id="player" class="player" hidden>
+  <div class="p-top">
+    <button id="pOpen" class="p-title" aria-label="افتح نص السورة">
+      <span id="pTitle">—</span>
+      <span id="pStatus" class="p-status"></span>
+    </button>
+    <button id="pDownload" class="icon-btn small" aria-label="تحميل السورة">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <input id="seek" class="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="شريط التقدم">
+  <div class="p-times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+  <div class="p-controls">
+    <button id="prevBtn" class="icon-btn" aria-label="السورة السابقة">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M18 6v12L9 12zM7 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+    <button id="playBtn" class="play-btn" aria-label="تشغيل">
+      <svg id="playIcon" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+    </button>
+    <button id="nextBtn" class="icon-btn" aria-label="السورة التالية">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6v12l9-6zM17 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+    <button id="repeatBtn" class="icon-btn toggle" aria-label="تكرار السورة" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<audio id="audio" preload="metadata" playsinline></audio>
+
+<script src="app.js"></script>
+</body>
+</html>
